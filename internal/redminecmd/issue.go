@@ -256,7 +256,8 @@ start-date, due-date, estimated-hours, fixed-version-id, category-id,
 and custom-field.
 
 Use --parent-id to create a child issue under a parent (epic/feature).
-The parent must exist and be in the same project.
+The parent must exist and be in the same project. The CLI reads the new
+issue back and reports an error if the parent was not applied.
 
 Date values must be in YYYY-MM-DD format. Estimated hours must be
 non-negative.
@@ -294,9 +295,14 @@ Examples:
 					desc := c.String("description")
 					req.Issue.Description = &desc
 
+					var requestedParent *int
 					if c.IsSet("parent-id") {
 						v := c.Int("parent-id")
-						req.Issue.ParentID = &v
+						if v <= 0 {
+							return fmt.Errorf("--parent-id must be positive, got %d", v)
+						}
+						req.Issue.ParentIssueID = &v
+						requestedParent = &v
 					}
 					if c.IsSet("tracker") {
 						v := c.Int("tracker")
@@ -374,6 +380,9 @@ Examples:
 					if err := output.Print(issue, c.String("output")); err != nil {
 						return err
 					}
+					if requestedParent != nil {
+						return verifyIssueParent(ctx, cl, issue.ID, *requestedParent)
+					}
 					return nil
 				},
 			},
@@ -384,10 +393,13 @@ Examples:
 				Description: `Update fields on an existing issue.
 
 Only the fields you specify will be changed. Use --subject, --description,
---status, --assignee, --done-ratio, --start-date, --due-date,
+--status, --assignee, --parent-id, --done-ratio, --start-date, --due-date,
 --estimated-hours, --fixed-version-id, --category-id, --notes,
 --watcher, --unwatcher, or --custom-field to update the corresponding
 fields.
+
+Use --parent-id to reparent the issue. The new parent must exist and be
+in the same project. The CLI verifies the parent after the update.
 
 Use --notes to add a journal entry alongside field changes, keeping
 an audit trail of why the change was made.
@@ -405,6 +417,7 @@ Custom fields:
 
 Examples:
   redmine issue update 123 --status 5
+  redmine issue update 123 --parent-id 456 --notes "Moved under epic"
   redmine issue update 123 --status 5 --notes "Resolved, waiting on QA"
   redmine issue update 123 --watcher 42 --watcher 7
   redmine issue update 123 --unwatcher 99
@@ -416,6 +429,7 @@ Examples:
 					&cli.StringFlag{Name: "description", Usage: "New description"},
 					&cli.IntFlag{Name: "status", Usage: "New status ID"},
 					&cli.IntFlag{Name: "assignee", Usage: "New assignee user ID"},
+					&cli.IntFlag{Name: "parent-id", Usage: "New parent issue ID"},
 					&cli.IntFlag{Name: "done-ratio", Usage: "Completion percentage (0-100)"},
 					&cli.StringFlag{Name: "start-date", Usage: "Start date (YYYY-MM-DD)"},
 					&cli.StringFlag{Name: "due-date", Usage: "Due date (YYYY-MM-DD)"},
@@ -449,6 +463,15 @@ Examples:
 					if c.IsSet("assignee") {
 						v := c.Int("assignee")
 						req.Issue.AssignedToID = &v
+					}
+					var requestedParent *int
+					if c.IsSet("parent-id") {
+						v := c.Int("parent-id")
+						if v <= 0 {
+							return fmt.Errorf("--parent-id must be positive, got %d", v)
+						}
+						req.Issue.ParentIssueID = &v
+						requestedParent = &v
 					}
 					if c.IsSet("done-ratio") {
 						v := c.Int("done-ratio")
@@ -503,6 +526,11 @@ Examples:
 
 					if err := cl.UpdateIssue(ctx, id, req); err != nil {
 						return err
+					}
+					if requestedParent != nil {
+						if err := verifyIssueParent(ctx, cl, id, *requestedParent); err != nil {
+							return err
+						}
 					}
 
 					if c.IsSet("watcher") {
@@ -704,4 +732,18 @@ Example:
 			},
 		},
 	}
+}
+
+// verifyIssueParent reads an issue back after a parent write. Redmine accepts
+// unknown write attributes with HTTP 200, so a successful create/update does
+// not guarantee that the requested parent was actually applied.
+func verifyIssueParent(ctx context.Context, cl *client.Client, issueID, parentID int) error {
+	got, err := cl.GetIssue(ctx, issueID, "")
+	if err != nil {
+		return fmt.Errorf("verifying parent of issue %d: %w", issueID, err)
+	}
+	if got.Parent == nil || got.Parent.ID != parentID {
+		return fmt.Errorf("issue %d does not have requested parent %d (got %v); Redmine may have ignored parent_issue_id", issueID, parentID, got.Parent)
+	}
+	return nil
 }
