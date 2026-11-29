@@ -90,7 +90,7 @@ type IssueRequest struct {
 	CategoryID     *int               `json:"category_id,omitempty"`
 	FixedVersionID *int               `json:"fixed_version_id,omitempty"`
 	AssignedToID   *int               `json:"assigned_to_id,omitempty"`
-	ParentID       *int               `json:"parent_id,omitempty"`
+	ParentIssueID  *int               `json:"parent_issue_id,omitempty"`
 	StartDate      *string            `json:"start_date,omitempty"`
 	DueDate        *string            `json:"due_date,omitempty"`
 	EstimatedHours *float64           `json:"estimated_hours,omitempty"`
@@ -115,6 +115,7 @@ type IssueUpdate struct {
 	DoneRatio      *int               `json:"done_ratio,omitempty"`
 	FixedVersionID *int               `json:"fixed_version_id,omitempty"`
 	CategoryID     *int               `json:"category_id,omitempty"`
+	ParentIssueID  *int               `json:"parent_issue_id,omitempty"`
 	Notes          *string            `json:"notes,omitempty"`
 	CustomFields   []CustomFieldValue `json:"custom_fields,omitempty"`
 }

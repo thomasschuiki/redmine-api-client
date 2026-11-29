@@ -120,7 +120,7 @@ module RedmineOpenapiGenerator
             'category_id' => { 'type' => 'integer' },
             'fixed_version_id' => { 'type' => 'integer' },
             'assigned_to_id' => { 'type' => 'integer' },
-            'parent_id' => { 'type' => 'integer' },
+            'parent_issue_id' => { 'type' => 'integer' },
             'start_date' => { 'type' => 'string', 'format' => 'date' },
             'due_date' => { 'type' => 'string', 'format' => 'date' },
             'estimated_hours' => { 'type' => 'number' },
@@ -143,6 +143,7 @@ module RedmineOpenapiGenerator
             'done_ratio' => { 'type' => 'integer' },
             'fixed_version_id' => { 'type' => 'integer' },
             'category_id' => { 'type' => 'integer' },
+            'parent_issue_id' => { 'type' => 'integer' },
             'notes' => { 'type' => 'string' },
             'custom_fields' => { 'type' => 'array', 'items' => { '$ref' => 'CustomFieldValue' } }
           }
