@@ -2944,7 +2944,7 @@ components:
           type: integer
         assigned_to_id:
           type: integer
-        parent_id:
+        parent_issue_id:
           type: integer
         start_date:
           type: string
@@ -2997,6 +2997,8 @@ components:
         fixed_version_id:
           type: integer
         category_id:
+          type: integer
+        parent_issue_id:
           type: integer
         notes:
           type: string

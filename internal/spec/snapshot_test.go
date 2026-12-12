@@ -320,6 +320,55 @@ func TestRenderOkWritesPinEmptyResponses(t *testing.T) {
 	}
 }
 
+// TestIssueParentWriteContractInSnapshots pins operation-specific parent field
+// names in every supported Redmine version: issue writes use parent_issue_id,
+// while project writes keep parent_id.
+func TestIssueParentWriteContractInSnapshots(t *testing.T) {
+	root := repoRoot(t)
+	for _, snap := range snapshotExpectations {
+		t.Run(snap.name, func(t *testing.T) {
+			path := filepath.Join(root, "testdata", "openapi", snap.name)
+			data, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatalf("read snapshot: %v", err)
+			}
+			var doc struct {
+				Components struct {
+					Schemas map[string]struct {
+						Properties map[string]any `yaml:"properties"`
+					} `yaml:"schemas"`
+				} `yaml:"components"`
+			}
+			if err := yaml.Unmarshal(data, &doc); err != nil {
+				t.Fatalf("parse snapshot: %v", err)
+			}
+
+			checks := []struct {
+				schema   string
+				want     string
+				unwanted string
+			}{
+				{"IssueRequest", "parent_issue_id", "parent_id"},
+				{"IssueUpdate", "parent_issue_id", "parent_id"},
+				{"ProjectRequest", "parent_id", "parent_issue_id"},
+			}
+			for _, check := range checks {
+				schema, ok := doc.Components.Schemas[check.schema]
+				if !ok {
+					t.Fatalf("missing schema %s", check.schema)
+				}
+				props := schema.Properties
+				if _, ok := props[check.want]; !ok {
+					t.Errorf("%s: missing property %q", check.schema, check.want)
+				}
+				if _, ok := props[check.unwanted]; ok {
+					t.Errorf("%s: unexpected property %q", check.schema, check.unwanted)
+				}
+			}
+		})
+	}
+}
+
 func keysOf(m map[string]any) []string {
 	var keys []string
 	for k := range m {
