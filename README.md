@@ -351,8 +351,8 @@ This monorepo has two independent release tracks with separate tag prefixes:
 ### Plugin release
 
 ```bash
-git tag plugin/v0.3.0
-git push origin plugin/v0.3.0
+git tag plugin/v0.4.1
+git push origin plugin/v0.4.1
 ```
 
 Archives: `.tar.gz` and `.zip` of `plugin/redmine_openapi_generator/`.
@@ -360,8 +360,8 @@ Archives: `.tar.gz` and `.zip` of `plugin/redmine_openapi_generator/`.
 ### CLI release
 
 ```bash
-git tag cli/v0.5.0
-git push origin cli/v0.5.0
+git tag cli/v0.7.0
+git push origin cli/v0.7.0
 ```
 
 Archives: `.tar.gz` per binary in `cmd/` (linux-amd64). Pushing a bare `v*.*.*`
