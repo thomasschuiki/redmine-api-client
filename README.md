@@ -185,13 +185,21 @@ Auth types: `api_key`, `basic`, `oauth2`.
 
 ```
 # Issues
-redmine issue list [--project PROJECT] [--limit N] [--offset N] [--sort FIELD]
-                   [--all] [--top N] [--fields FIELDS] [--query QUERY_ID]
+redmine issue list [--project PROJECT] [--limit N] [--offset N]
+                   [--status-id ID|'*'|'!*'] [--tracker-id ID]
+                   [--assigned-to-id ID] [--priority-id ID]
+                   [--category-id ID] [--fixed-version-id ID]
+                   [--parent-id ID] [--query QUERY_ID]
+                   [--subject TEXT] [--description TEXT] [--sort FIELD]
+                   [--include journals,attachments,relations] [--fields FIELDS]
+                   [--all] [--top N]
                    [--contains TEXT] [--regex PATTERN] [--case-insensitive]
-                   [--include journals]
-redmine issue get <ID> [--include journals] [--fields FIELDS]
+redmine issue get <ID> [--include journals,watchers,relations]
+                   [--fields FIELDS]
 redmine issue grep --text TEXT [--in description,notes]
                    [--project PROJECT] [--parent-id ID]
+                   [--status-id ID|'*'|'!*'] [--tracker-id ID]
+                   [--assigned-to-id ID]
 redmine issue create --project PROJECT --subject SUBJECT
                    [--description DESC] [--parent-id ID] [--tracker ID]
                    [--status ID] [--priority ID] [--assignee ID]
@@ -199,8 +207,9 @@ redmine issue create --project PROJECT --subject SUBJECT
                    [--estimated-hours N] [--fixed-version-id ID]
                    [--category-id ID] [--watcher USER_ID]
                    [--custom-field ID=VALUE]
-redmine issue update <ID> [--subject SUBJECT] [--status STATUS]
-                   [--assignee USER] [--done-ratio N] [--notes TEXT]
+redmine issue update <ID> [--subject SUBJECT] [--description DESC]
+                   [--status ID] [--priority ID] [--assignee ID]
+                   [--parent-id ID] [--done-ratio N] [--notes TEXT]
                    [--start-date YYYY-MM-DD] [--due-date YYYY-MM-DD]
                    [--estimated-hours N] [--fixed-version-id ID]
                    [--category-id ID]
@@ -220,19 +229,21 @@ redmine priority list
 redmine category list --project PROJECT
 
 # Projects
-redmine project list [--limit N]
+redmine project list [--limit N] [--offset N]
 redmine project get <IDENTIFIER>
 redmine project create --name NAME --identifier IDENTIFIER [--description DESC]
 redmine project delete <IDENTIFIER>
 
 # Users
-redmine user list [--limit N]
+redmine user list [--limit N] [--offset N]
 redmine user get <ID>
 redmine user current
 
 # Time entries
-redmine time-entry list [--project PROJECT] [--issue ISSUE] [--limit N]
-redmine time-entry create --issue ISSUE --hours HOURS [--comment COMMENT]
+redmine time-entry list [--project PROJECT] [--issue ISSUE]
+                        [--limit N] [--offset N]
+redmine time-entry create [--issue ISSUE] [--project PROJECT] --hours HOURS
+                          [--activity ID] [--comment COMMENT]
 redmine time-entry delete <ID>
 
 # Wiki
@@ -243,31 +254,32 @@ redmine wiki get --project PROJECT --page TITLE
 redmine version list --project PROJECT
 
 # Memberships
-redmine membership list --project PROJECT [--limit N]
-redmine membership add --project PROJECT --user U --roles 1,2
+redmine membership list --project PROJECT [--limit N] [--offset N]
+redmine membership add --project PROJECT (--user USER_ID | --group GROUP_ID)
+                       --roles 1,2
 redmine membership remove <ID>
 
 # News
-redmine news list [--project PROJECT] [--limit N]
+redmine news list [--project PROJECT] [--limit N] [--offset N]
 redmine news get <ID> [--include attachments,comments]
-redmine news create --title TITLE [--project PROJECT]
+redmine news create --title TITLE --project PROJECT
                     [--summary SUMMARY] [--description DESC]
 
 # Groups
-redmine group list [--builtin] [--limit N]
+redmine group list [--builtin] [--limit N] [--offset N]
 redmine group get <ID> [--include users,memberships]
 redmine group create --name NAME [--users 1,2]
 redmine group update <ID> [--name NAME] [--add-users 1,2] [--remove-users 3]
 redmine group delete <ID>
 
 # Queries
-redmine query list [--limit N]
+redmine query list [--limit N] [--offset N]
 
 # Custom fields
 redmine custom-field list
 
 # Attachments
-redmine attachment get <ID> [--output-file FILE]
+redmine attachment get <ID> [--output-file FILE | -o FILE]
 redmine attachment update <ID> [--description DESC] [--filename NAME]
 redmine attachment delete <ID>
 redmine upload --file PATH [--filename NAME]
