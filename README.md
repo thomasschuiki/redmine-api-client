@@ -317,6 +317,7 @@ go-redmine-cli/
   scripts/
     gen-openapi-spec.sh           Docker-based spec generation
     gen-spec-snapshots.sh         Per-version snapshot generation
+    release.sh                    Tag, push and print release notes
     test-openapi-endpoint.rb      Authenticated endpoint smoke test
   testdata/openapi/
     redmine-5.1.12.yaml           Committed contract snapshot
@@ -347,6 +348,22 @@ This monorepo has two independent release tracks with separate tag prefixes:
 |-----------|-------------|----------|
 | Redmine plugin | `plugin/v*.*.*` | `.github/workflows/release-plugin.yml` |
 | CLI binaries | `cli/v*.*.*` | `.github/workflows/release-cli.yml` |
+
+### One step
+
+`scripts/release.sh` checks the branch, the version and the tests, then pushes
+`main` and the new tag in one push. It also prints release notes that cover only
+the component that changed.
+
+```bash
+./scripts/release.sh plugin 0.4.1          # tag plugin/v0.4.1 and push
+./scripts/release.sh cli 0.7.1 --dry-run   # run the checks, change nothing
+./scripts/release.sh notes cli 0.7.0       # print notes for a released tag
+```
+
+The automatic GitHub notes list every commit between the previous tag and the
+new one, whichever part of the repo it touches. The script lists only the
+commits that touch the component. Paste them into the release description.
 
 ### Plugin release
 
