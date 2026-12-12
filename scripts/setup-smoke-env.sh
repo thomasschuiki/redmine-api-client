@@ -22,14 +22,14 @@
 #   --seed    also create a demo project "smoke" via the CLI (end-to-end check)
 #
 # Env overrides:
-#   REDMINE_VERSION  image tag (default 6.1.3)
+#   REDMINE_VERSION  image tag (default 6.1.7)
 #   SMOKE_PORT       host port for the web UI / API (default 13000)
 #
 # Writes config to ${XDG_CONFIG_HOME:-~/.config}/redmine-cli/config.yaml and
 # prints how to run the CLI. Re-running is safe (idempotent).
 set -euo pipefail
 
-REDMINE_VERSION="${REDMINE_VERSION:-6.1.3}"
+REDMINE_VERSION="${REDMINE_VERSION:-6.1.7}"
 PORT="${SMOKE_PORT:-13000}"
 CONTAINER="rmserver"
 VOLUME="redmine-smoke-files"

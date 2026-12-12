@@ -78,7 +78,7 @@ introspector, and copies the output out.
 ./scripts/gen-openapi-spec.sh latest
 
 # Generate for a specific version
-./scripts/gen-openapi-spec.sh 7.0.2 /tmp/redmine-api.yaml
+./scripts/gen-openapi-spec.sh 7.0.4 /tmp/redmine-api.yaml
 ```
 
 Generate one snapshot per supported version into `testdata/openapi/`:
@@ -86,7 +86,7 @@ Generate one snapshot per supported version into `testdata/openapi/`:
 ```bash
 ./scripts/gen-spec-snapshots.sh
 # or a subset:
-VERSIONS="7.0.2" ./scripts/gen-spec-snapshots.sh
+VERSIONS="7.0.4" ./scripts/gen-spec-snapshots.sh
 ```
 
 Commit the regenerated snapshots. The Go snapshot tests
@@ -187,7 +187,7 @@ shared pieces under `SHARED`), then run strict validation to make sure nothing
 is left unreferenced:
 
 ```bash
-./scripts/gen-openapi-spec.sh 7.0.2 /tmp/openapi.yaml
+./scripts/gen-openapi-spec.sh 7.0.4 /tmp/openapi.yaml
 go run ./cmd/redmine-spec spec validate --strict --spec /tmp/openapi.yaml
 ```
 
@@ -195,7 +195,7 @@ Then regenerate and commit snapshots, models, and the bundled spec:
 
 ```bash
 ./scripts/gen-spec-snapshots.sh
-cp testdata/openapi/redmine-7.0.2.yaml docs/openapi/openapi.yaml
+cp testdata/openapi/redmine-7.0.4.yaml docs/openapi/openapi.yaml
 go run ./cmd/redmine-spec generate-models --spec docs/openapi/openapi.yaml --out internal/models
 ```
 

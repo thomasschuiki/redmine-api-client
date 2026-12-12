@@ -22,12 +22,12 @@ var snapshotExpectations = []struct {
 	schemas int
 }{
 	{"redmine-5.1.12.yaml", "5.1.12", 37, 84, 76},
-	{"redmine-6.0.10.yaml", "6.0.10", 37, 84, 76},
-	{"redmine-6.1.3.yaml", "6.1.3", 37, 84, 76},
-	{"redmine-7.0.2.yaml", "7.0.2", 37, 84, 76},
+	{"redmine-6.0.13.yaml", "6.0.13", 37, 84, 76},
+	{"redmine-6.1.7.yaml", "6.1.7", 37, 84, 76},
+	{"redmine-7.0.4.yaml", "7.0.4", 37, 84, 76},
 }
 
-const currentSnapshot = "redmine-7.0.2.yaml"
+const currentSnapshot = "redmine-7.0.4.yaml"
 
 // repoRoot resolves the module root from the test source location so the
 // versioned snapshots under the repo-level testdata/ can be read regardless

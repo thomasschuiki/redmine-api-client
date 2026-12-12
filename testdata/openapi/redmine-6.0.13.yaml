@@ -2,8 +2,8 @@
 openapi: 3.0.3
 info:
   title: Redmine API
-  description: Auto-generated OpenAPI specification for Redmine 6.0.10.stable.
-  version: 1.0.0+redmine.6.0.10.stable
+  description: Auto-generated OpenAPI specification for Redmine 6.0.13.stable.
+  version: 1.0.0+redmine.6.0.13.stable
 servers:
 - url: "/"
 security:
