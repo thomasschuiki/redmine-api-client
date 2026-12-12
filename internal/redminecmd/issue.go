@@ -393,7 +393,7 @@ Examples:
 				Description: `Update fields on an existing issue.
 
 Only the fields you specify will be changed. Use --subject, --description,
---status, --assignee, --parent-id, --done-ratio, --start-date, --due-date,
+--status, --priority, --assignee, --parent-id, --done-ratio, --start-date, --due-date,
 --estimated-hours, --fixed-version-id, --category-id, --notes,
 --watcher, --unwatcher, or --custom-field to update the corresponding
 fields.
@@ -417,7 +417,7 @@ Custom fields:
 
 Examples:
   redmine issue update 123 --status 5
-  redmine issue update 123 --parent-id 456 --notes "Moved under epic"
+  redmine issue update 123 --priority 5 --parent-id 456 --notes "Moved under epic"
   redmine issue update 123 --status 5 --notes "Resolved, waiting on QA"
   redmine issue update 123 --watcher 42 --watcher 7
   redmine issue update 123 --unwatcher 99
@@ -428,6 +428,7 @@ Examples:
 					&cli.StringFlag{Name: "subject", Usage: "New subject"},
 					&cli.StringFlag{Name: "description", Usage: "New description"},
 					&cli.IntFlag{Name: "status", Usage: "New status ID"},
+					&cli.IntFlag{Name: "priority", Usage: "New priority ID"},
 					&cli.IntFlag{Name: "assignee", Usage: "New assignee user ID"},
 					&cli.IntFlag{Name: "parent-id", Usage: "New parent issue ID"},
 					&cli.IntFlag{Name: "done-ratio", Usage: "Completion percentage (0-100)"},
@@ -459,6 +460,13 @@ Examples:
 					if c.IsSet("status") {
 						v := c.Int("status")
 						req.Issue.StatusID = &v
+					}
+					if c.IsSet("priority") {
+						v := c.Int("priority")
+						if v <= 0 {
+							return fmt.Errorf("--priority must be positive, got %d", v)
+						}
+						req.Issue.PriorityID = &v
 					}
 					if c.IsSet("assignee") {
 						v := c.Int("assignee")
