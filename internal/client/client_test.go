@@ -1,9 +1,53 @@
 package client
 
 import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/tom-redmine/go-redmine-cli/internal/config"
 )
+
+func TestGetIssueStreamingResponse(t *testing.T) {
+	const issueJSON = `{"issue":{"id":42,"subject":"Streamed issue"}}`
+	for _, status := range []int{http.StatusOK, http.StatusInternalServerError} {
+		t.Run(http.StatusText(status), func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(status)
+				w.(http.Flusher).Flush()
+				// Give the client time to receive the headers before sending the body.
+				select {
+				case <-r.Context().Done():
+					return
+				case <-time.After(50 * time.Millisecond):
+				}
+				io.WriteString(w, issueJSON)
+			}))
+			defer srv.Close()
+
+			cl := New(&config.Config{URL: srv.URL}, time.Second, 30*time.Second, 0)
+			issue, err := cl.GetIssue(context.Background(), 42, "")
+			if status == http.StatusInternalServerError {
+				var apiErr *APIError
+				if !errors.As(err, &apiErr) || apiErr.StatusCode != status || apiErr.Body != issueJSON {
+					t.Fatalf("GetIssue error = %v, want HTTP %d with body %s", err, status, issueJSON)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if issue.ID != 42 || issue.Subject != "Streamed issue" {
+				t.Fatalf("GetIssue = %+v, want issue 42 with subject %q", issue, "Streamed issue")
+			}
+		})
+	}
+}
 
 func strPtr(s string) *string { return &s }
 

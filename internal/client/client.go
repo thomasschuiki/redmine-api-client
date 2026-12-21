@@ -65,14 +65,13 @@ func (c *Client) doWithRetry(ctx context.Context, createReq func() (*http.Reques
 			return nil, err
 		}
 
-		ctx, cancel := context.WithTimeout(ctx, c.MaxTime)
-		req = req.WithContext(ctx)
+		attemptCtx, cancel := context.WithTimeout(ctx, c.MaxTime)
+		req = req.WithContext(attemptCtx)
 		c.authenticate(req)
 
 		resp, err := c.HTTPClient.Do(req)
-		cancel()
-
 		if err != nil {
+			cancel()
 			lastErr = &RequestError{
 				Method:  req.Method,
 				URL:     req.URL.String(),
@@ -84,6 +83,8 @@ func (c *Client) doWithRetry(ctx context.Context, createReq func() (*http.Reques
 			continue
 		}
 
+		// Do returns after the headers; keep the attempt alive for body reads.
+		resp.Body = &cancelOnClose{ReadCloser: resp.Body, cancel: cancel}
 		if resp.StatusCode >= 500 {
 			body, _ := io.ReadAll(resp.Body)
 			resp.Body.Close()
@@ -102,6 +103,16 @@ func (c *Client) doWithRetry(ctx context.Context, createReq func() (*http.Reques
 	}
 
 	return nil, lastErr
+}
+
+type cancelOnClose struct {
+	io.ReadCloser
+	cancel context.CancelFunc
+}
+
+func (b *cancelOnClose) Close() error {
+	defer b.cancel()
+	return b.ReadCloser.Close()
 }
 
 var logWriter io.Writer = io.Discard
